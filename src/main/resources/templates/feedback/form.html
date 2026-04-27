@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Feedback</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row">
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2>Interview Feedback</h2>
+                <a th:href="@{/sessions/{id}(id=${interviewSession.id})}" class="btn btn-outline-secondary btn-sm">Back to Session</a>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-dark text-white">Session Overview</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Interviewee</dt>
+                        <dd class="col-sm-9" th:text="${interviewSession.interviewee.name}"></dd>
+                        <dt class="col-sm-3">Status</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge"
+                                  th:classappend="${interviewSession.status.name() == 'COMPLETED'} ? 'bg-success' : 'bg-warning'"
+                                  th:text="${interviewSession.status}"></span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- AI Feedback -->
+            <div class="card shadow-sm mb-3" th:if="${feedback.aiGeneratedFeedback != null}">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between">
+                    <span>AI-Generated Review</span>
+                    <small class="text-light">Powered by Ollama</small>
+                </div>
+                <div class="card-body">
+                    <pre class="ai-feedback-pre" th:text="${feedback.aiGeneratedFeedback}"></pre>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3" th:if="${feedback.aiGeneratedFeedback == null}">
+                <div class="card-body text-center text-muted py-4">
+                    <p>No AI review generated yet.</p>
+                    <button class="btn btn-outline-dark btn-sm" id="btn-ai-review"
+                            th:data-session-id="${interviewSession.id}" onclick="triggerFeedbackAiReview()">
+                        Generate AI Review
+                    </button>
+                </div>
+            </div>
+
+            <!-- Manual Feedback Form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">Manual Assessment</div>
+                <div class="card-body">
+                    <form th:action="@{/sessions/{id}/feedback(id=${interviewSession.id})}" method="post">
+                        <div class="mb-3">
+                            <label for="manualNotes" class="form-label">Assessment Notes</label>
+                            <textarea class="form-control" id="manualNotes" name="manualNotes" rows="6"
+                                      th:text="${feedback.manualNotes}"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="recommendation" class="form-label">Recommendation</label>
+                            <select class="form-select" id="recommendation" name="recommendation">
+                                <option value="">-- No recommendation yet --</option>
+                                <option th:each="r : ${recommendations}"
+                                        th:value="${r.name()}"
+                                        th:text="${r}"
+                                        th:selected="${feedback.recommendation == r}"></option>
+                            </select>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Save Feedback</button>
+                            <form th:if="${feedback.id != null and !feedback.submittedToManager}"
+                                  th:action="@{/feedback/{id}/submit(id=${feedback.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success"
+                                        onclick="return confirm('Submit this feedback to the hiring manager?')">
+                                    Submit to Manager
+                                </button>
+                            </form>
+                            <span th:if="${feedback.submittedToManager}"
+                                  class="badge bg-success align-self-center">Submitted to Manager</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+<script th:inline="javascript">
+(function () {
+    var sessionId = /*[[${interviewSession.id}]]*/ 0;
+
+    window.triggerFeedbackAiReview = function () {
+        var btn = document.getElementById('btn-ai-review');
+        if (btn) { btn.disabled = true; btn.textContent = 'Generating…'; }
+
+        var csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        var csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+        fetch('/sessions/' + sessionId + '/ai-review', {
+            method: 'POST',
+            headers: { [csrfHeader]: csrfToken, 'Accept': 'application/json' }
+        })
+        .then(function (response) {
+            if (!response.ok) { throw new Error('AI review request failed'); }
+            return response.json();
+        })
+        .then(function (data) {
+            location.reload();
+        })
+        .catch(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Generate AI Review'; }
+            alert('AI review failed. Please check that Ollama is running.');
+        });
+    };
+}());
+</script>
+</th:block>
+</body>
+</html>

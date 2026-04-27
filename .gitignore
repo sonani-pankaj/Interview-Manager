@@ -1,0 +1,16 @@
+# H2 file-based database files (auto-generated, not version-controlled)
+/data/*.mv.db
+/data/*.trace.db
+
+# Gradle build output
+/build/
+/.gradle/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

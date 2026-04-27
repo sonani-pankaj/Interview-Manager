@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Schedule Session</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="mb-3">Schedule Interview Session</h2>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/sessions}" method="post">
+                        <div class="mb-3">
+                            <label for="interviewerId" class="form-label">Interviewer</label>
+                            <select class="form-select" id="interviewerId" name="interviewerId" required>
+                                <option value="">-- Select Interviewer --</option>
+                                <option th:each="i : ${interviewers}"
+                                        th:value="${i.id}"
+                                        th:text="${i.name} + ' (' + ${i.department} + ')'"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="intervieweeId" class="form-label">Interviewee</label>
+                            <select class="form-select" id="intervieweeId" name="intervieweeId" required>
+                                <option value="">-- Select Interviewee --</option>
+                                <option th:each="e : ${interviewees}"
+                                        th:value="${e.id}"
+                                        th:text="${e.name} + ' – ' + ${e.targetRole}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="questionGroupId" class="form-label">Question Group</label>
+                            <select class="form-select" id="questionGroupId" name="questionGroupId" required>
+                                <option value="">-- Select Question Group --</option>
+                                <option th:each="g : ${questionGroups}"
+                                        th:value="${g.id}"
+                                        th:text="${g.name}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="scheduledAt" class="form-label">Scheduled Date &amp; Time</label>
+                            <input type="datetime-local" class="form-control"
+                                   id="scheduledAt" name="scheduledAt" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sessionNotes" class="form-label">Pre-Session Notes (optional)</label>
+                            <textarea class="form-control" id="sessionNotes" name="sessionNotes" rows="3"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Schedule</button>
+                            <a th:href="@{/sessions}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

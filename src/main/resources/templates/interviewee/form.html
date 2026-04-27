@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interviewee</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 th:text="${interviewee.id == null} ? 'Add Interviewee' : 'Edit Interviewee'" class="mb-3"></h2>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/interviewees}" method="post">
+                        <input type="hidden" name="id" th:value="${interviewee.id}">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   th:value="${interviewee.name}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   th:value="${interviewee.email}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="targetRole" class="form-label">Target Role</label>
+                            <input type="text" class="form-control" id="targetRole" name="targetRole"
+                                   th:value="${interviewee.targetRole}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="resumeNotes" class="form-label">Resume Notes (optional)</label>
+                            <textarea class="form-control" id="resumeNotes" name="resumeNotes"
+                                      rows="4" th:text="${interviewee.resumeNotes}"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Save</button>
+                            <a th:href="@{/interviewees}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

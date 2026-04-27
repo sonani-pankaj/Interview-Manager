@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Dashboard</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/questions/new}" class="btn btn-outline-dark">+ Add Question</a>
+            <a th:href="@{/sessions/new}" class="btn btn-dark">+ Schedule Session</a>
+        </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 bg-secondary text-white text-center p-3">
+                <div class="fs-1 fw-bold" th:text="${totalCount}">0</div>
+                <div>Total Sessions</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-info text-white text-center p-3">
+                <div class="fs-1 fw-bold" th:text="${scheduledCount}">0</div>
+                <div>Scheduled</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-warning text-white text-center p-3">
+                <div class="fs-1 fw-bold" th:text="${inProgressCount}">0</div>
+                <div>In Progress</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 bg-success text-white text-center p-3">
+                <div class="fs-1 fw-bold" th:text="${completedCount}">0</div>
+                <div>Completed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sessions -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">Recent Sessions</div>
+        <div class="card-body p-0">
+            <div th:if="${sessions.empty}" class="p-4 text-muted text-center">
+                No sessions yet. <a th:href="@{/sessions/new}">Schedule one now.</a>
+            </div>
+            <table th:unless="${sessions.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Interviewee</th>
+                        <th>Role</th>
+                        <th>Interviewer</th>
+                        <th>Scheduled</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${sessions}">
+                        <td th:text="${s.interviewee != null ? s.interviewee.name : 'Not assigned'}"></td>
+                        <td th:text="${s.interviewee != null ? s.interviewee.targetRole : 'Not assigned'}"></td>
+                        <td th:text="${s.interviewer != null ? s.interviewer.name : 'Not assigned'}"></td>
+                        <td th:text="${s.scheduledAt != null ? #temporals.format(s.scheduledAt, 'dd MMM yyyy HH:mm') : 'Not set'}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${s.status != null and s.status.name() == 'SCHEDULED'} ? 'bg-info' : (${s.status != null and s.status.name() == 'IN_PROGRESS'} ? 'bg-warning' : 'bg-success')"
+                                  th:text="${s.status != null ? s.status : 'UNKNOWN'}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/sessions/{id}(id=${s.id})}" class="btn btn-sm btn-outline-dark">View</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

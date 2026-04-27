@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Question</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Breadcrumb: top-level vs nested -->
+            <div class="mb-2">
+                <a th:if="${group != null}"
+                   th:href="@{/question-groups/{gid}/questions(gid=${group.id})}"
+                   class="text-decoration-none text-muted">
+                    ← <span th:text="${group.name}"></span>
+                </a>
+                <a th:unless="${group != null}"
+                   th:href="@{/questions}"
+                   class="text-decoration-none text-muted">← Questions</a>
+            </div>
+            <h2 th:text="${question.id == null} ? 'New Question' : 'Edit Question'" class="mb-3"></h2>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Nested route: POST to /question-groups/{groupId}/questions -->
+                    <form th:if="${group != null}"
+                          th:action="@{/question-groups/{gid}/questions(gid=${group.id})}" method="post">
+                        <input type="hidden" name="id" th:value="${question.id}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Question Group</label>
+                            <input type="text" class="form-control" th:value="${group.name}" disabled>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   th:value="${question.title}" required maxlength="500"
+                                   placeholder="e.g. Two Sum, Reverse a linked list">
+                        </div>
+                        <div class="mb-3">
+                            <label for="problemDescription" class="form-label">
+                                Problem Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="problemDescription" name="problemDescription"
+                                      rows="6" required
+                                      placeholder="Describe the problem the candidate must solve..."
+                                      th:text="${question.problemDescription}"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="solution" class="form-label">
+                                Expected Solution
+                                <small class="text-muted">(shown to interviewer during the session)</small>
+                            </label>
+                            <textarea class="form-control" id="solution" name="solution"
+                                      rows="6"
+                                      placeholder="Reference solution or key points the answer should cover..."
+                                      th:text="${question.solution}"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="hintsText" class="form-label">
+                                Hints
+                                <small class="text-muted">(one hint per line — revealed one at a time during the session)</small>
+                            </label>
+                            <textarea class="form-control" id="hintsText" name="hintsText"
+                                      rows="4"
+                                      placeholder="Think about edge cases&#10;Consider the time complexity&#10;Can you solve it in O(n)?"
+                                      th:text="${hintsText}"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Save Question</button>
+                            <a th:href="@{/question-groups/{gid}/questions(gid=${group.id})}"
+                               class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                    <!-- Top-level route: POST to /questions -->
+                    <form th:unless="${group != null}"
+                          th:action="@{/questions}" method="post">
+                        <input type="hidden" name="id" th:value="${question.id}">
+
+                        <div class="mb-3">
+                            <label for="groupId" class="form-label">Question Group <span class="text-danger">*</span></label>
+                            <select class="form-select" id="groupId" name="groupId" required>
+                                <option value="" disabled selected>— Select a group —</option>
+                                <option th:each="g : ${allGroups}"
+                                        th:value="${g.id}"
+                                        th:text="${g.name}"
+                                        th:selected="${question.questionGroup != null and question.questionGroup.id == g.id}"></option>
+                            </select>
+                            <div class="form-text">
+                                No groups yet?
+                                <a th:href="@{/question-groups/new}">Create a question group first.</a>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="titleTop" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="titleTop" name="title"
+                                   th:value="${question.title}" required maxlength="500"
+                                   placeholder="e.g. Two Sum, Reverse a linked list">
+                        </div>
+                        <div class="mb-3">
+                            <label for="problemDescriptionTop" class="form-label">
+                                Problem Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="problemDescriptionTop" name="problemDescription"
+                                      rows="6" required
+                                      placeholder="Describe the problem the candidate must solve..."
+                                      th:text="${question.problemDescription}"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="solutionTop" class="form-label">
+                                Expected Solution
+                                <small class="text-muted">(shown to interviewer during the session)</small>
+                            </label>
+                            <textarea class="form-control" id="solutionTop" name="solution"
+                                      rows="6"
+                                      placeholder="Reference solution or key points the answer should cover..."
+                                      th:text="${question.solution}"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="hintsTextTop" class="form-label">
+                                Hints
+                                <small class="text-muted">(one hint per line — revealed one at a time during the session)</small>
+                            </label>
+                            <textarea class="form-control" id="hintsTextTop" name="hintsText"
+                                      rows="4"
+                                      placeholder="Think about edge cases&#10;Consider the time complexity&#10;Can you solve it in O(n)?"
+                                      th:text="${hintsText}"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Save Question</button>
+                            <a th:href="@{/questions}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

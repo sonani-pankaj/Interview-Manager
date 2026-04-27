@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interviewer</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 th:text="${interviewer.id == null} ? 'Add Interviewer' : 'Edit Interviewer'" class="mb-3"></h2>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form th:action="@{/interviewers}" method="post">
+                        <input type="hidden" name="id" th:value="${interviewer.id}">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   th:value="${interviewer.name}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                   th:value="${interviewer.email}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <input type="text" class="form-control" id="department" name="department"
+                                   th:value="${interviewer.department}">
+                        </div>
+
+                        <div class="mb-4" th:if="${allGroups != null and !allGroups.empty}">
+                            <label class="form-label">Assign Question Groups</label>
+                            <div class="border rounded p-3 bg-light">
+                                <div th:each="g : ${allGroups}" class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="assignedGroupIds" th:value="${g.id}"
+                                           th:id="'group-' + ${g.id}"
+                                           th:checked="${assignedGroupIds != null and assignedGroupIds.contains(g.id)}">
+                                    <label class="form-check-label" th:for="'group-' + ${g.id}">
+                                        <span th:text="${g.name}"></span>
+                                        <small class="text-muted" th:if="${g.description}" th:text="' — ' + ${g.description}"></small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-text">Select the question groups this interviewer is authorised to use.</div>
+                        </div>
+                        <div class="mb-4 text-muted" th:unless="${allGroups != null and !allGroups.empty}">
+                            <small>No question groups exist yet. <a th:href="@{/question-groups/new}">Create one first.</a></small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-dark">Save</button>
+                            <a th:href="@{/interviewers}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

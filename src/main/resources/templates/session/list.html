@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Sessions</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Interview Sessions</h2>
+        <a th:href="@{/sessions/new}" class="btn btn-dark">+ New Session</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${sessions.empty}" class="p-4 text-muted text-center">No sessions found.</div>
+            <table th:unless="${sessions.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Interviewee</th>
+                        <th>Role</th>
+                        <th>Interviewer</th>
+                        <th>Question Group</th>
+                        <th>Scheduled</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${sessions}">
+                        <td th:text="${s.interviewee.name}"></td>
+                        <td th:text="${s.interviewee.targetRole}"></td>
+                        <td th:text="${s.interviewer.name}"></td>
+                        <td th:text="${s.questionGroup.name}"></td>
+                        <td th:text="${#temporals.format(s.scheduledAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${s.status.name() == 'SCHEDULED'} ? 'bg-info' : (${s.status.name() == 'IN_PROGRESS'} ? 'bg-warning' : 'bg-success')"
+                                  th:text="${s.status}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/sessions/{id}(id=${s.id})}" class="btn btn-sm btn-outline-dark">View</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

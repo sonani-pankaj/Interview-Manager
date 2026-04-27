@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interviewers</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Interviewers</h2>
+        <a th:href="@{/interviewers/new}" class="btn btn-dark">+ Add Interviewer</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${interviewers.empty}" class="p-4 text-muted text-center">No interviewers yet.</div>
+            <table th:unless="${interviewers.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Email</th><th>Department</th><th>Groups</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="i : ${interviewers}">
+                        <td th:text="${i.name}"></td>
+                        <td th:text="${i.email}"></td>
+                        <td th:text="${i.department}"></td>
+                        <td>
+                            <span th:if="${i.assignedGroups != null and !i.assignedGroups.empty}"
+                                  class="badge bg-primary" th:text="${i.assignedGroups.size()}"></span>
+                            <span th:unless="${i.assignedGroups != null and !i.assignedGroups.empty}"
+                                  class="text-muted">—</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/interviewers/{id}/edit(id=${i.id})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form th:action="@{/interviewers/{id}/delete(id=${i.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this interviewer?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

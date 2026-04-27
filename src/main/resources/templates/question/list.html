@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Questions</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 th:text="${group.name} + ' — Questions'"></h2>
+            <p th:if="${group.description}" class="text-muted mb-0" th:text="${group.description}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/question-groups}" class="btn btn-outline-secondary">← Back to Groups</a>
+            <a th:href="@{/question-groups/{gid}/questions/new(gid=${group.id})}" class="btn btn-dark">+ Add Question</a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${questions.empty}" class="p-4 text-muted text-center">No questions in this group yet. Click "+ Add Question" to get started.</div>
+            <table th:unless="${questions.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Has Solution</th>
+                        <th>Hints</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="q, iter : ${questions}">
+                        <td th:text="${iter.count}" class="text-muted"></td>
+                        <td th:text="${q.title}"></td>
+                        <td>
+                            <span th:if="${q.solution != null and !q.solution.isBlank()}" class="badge bg-success">Yes</span>
+                            <span th:unless="${q.solution != null and !q.solution.isBlank()}" class="badge bg-secondary">No</span>
+                        </td>
+                        <td>
+                            <span th:text="${q.hints != null ? q.hints.size() : 0}" class="badge bg-info text-dark"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/question-groups/{gid}/questions/{qid}/edit(gid=${group.id}, qid=${q.id})}"
+                               class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form th:action="@{/question-groups/{gid}/questions/{qid}/delete(gid=${group.id}, qid=${q.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this question?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

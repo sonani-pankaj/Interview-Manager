@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interviewees</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Interviewees</h2>
+        <a th:href="@{/interviewees/new}" class="btn btn-dark">+ Add Interviewee</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${interviewees.empty}" class="p-4 text-muted text-center">No interviewees yet.</div>
+            <table th:unless="${interviewees.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Email</th><th>Target Role</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${interviewees}">
+                        <td th:text="${e.name}"></td>
+                        <td th:text="${e.email}"></td>
+                        <td th:text="${e.targetRole}"></td>
+                        <td>
+                            <a th:href="@{/interviewees/{id}/edit(id=${e.id})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form th:action="@{/interviewees/{id}/delete(id=${e.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this interviewee?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

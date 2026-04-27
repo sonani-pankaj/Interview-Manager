@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    container_name: interview-manager
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: codellama
+      # Override default credentials for production deployments
+      # APP_USER: admin
+      # APP_PASSWORD: changeme
+    depends_on:
+      ollama:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - im-network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: interview-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - im-network
+
+volumes:
+  ollama_data:
+    driver: local
+
+networks:
+  im-network:
+    driver: bridge

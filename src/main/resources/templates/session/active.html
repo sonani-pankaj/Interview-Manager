@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Active Interview</title>
+    <link rel="stylesheet" th:href="@{/css/interview.css}">
+</head>
+<body>
+<div layout:fragment="content">
+
+    <!--/* Bootstrap server-side data for interview.js */-->
+    <script id="session-data" type="application/json" th:inline="javascript">
+    {
+        "sessionId": /*[[${interviewSession.id}]]*/ 0,
+        "questionCount": /*[[${questionCount}]]*/ 0,
+        "currentIndex": 0
+    }
+    </script>
+
+    <div class="interview-toolbar d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+        <div>
+            <strong th:text="${interviewSession.interviewee.name}"></strong>
+            <span class="text-muted ms-2" th:text="${interviewSession.questionGroup.name}"></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span id="save-status" class="text-muted small"></span>
+            <span class="badge bg-warning">In Progress</span>
+        </div>
+    </div>
+
+    <div class="interview-grid">
+
+        <!-- LEFT: Problem Description -->
+        <div class="interview-panel" id="panel-problem">
+            <div class="panel-header">
+                <span id="question-nav-label" class="fw-bold">Question <span id="q-index">1</span> of <span id="q-total" th:text="${questionCount}">0</span></span>
+            </div>
+            <div class="panel-body">
+                <h5 id="question-title" class="mb-2"></h5>
+                <div id="problem-description" class="problem-text"></div>
+            </div>
+            <div class="panel-footer">
+                <button class="btn btn-outline-secondary btn-sm" id="btn-prev" onclick="navigatePrev()" disabled>&#8592; Prev</button>
+                <button class="btn btn-outline-secondary btn-sm" id="btn-next" onclick="navigateNext()">Next &#8594;</button>
+            </div>
+        </div>
+
+        <!-- MIDDLE: Code Area -->
+        <div class="interview-panel" id="panel-code">
+            <div class="panel-header">
+                <span class="fw-bold">Candidate Code</span>
+                <div class="d-flex gap-1">
+                    <button class="btn btn-outline-dark btn-sm" id="btn-solution" onclick="toggleSolution()">Show Solution</button>
+                </div>
+            </div>
+            <div class="panel-body d-flex flex-column">
+                <textarea id="code-editor" class="form-control code-textarea flex-fill"
+                          placeholder="// Candidate code will appear here as they type..."
+                          spellcheck="false"></textarea>
+                <div id="solution-panel" class="solution-box mt-2 d-none">
+                    <div class="fw-bold mb-1 text-muted">Reference Solution</div>
+                    <pre id="solution-content" class="solution-pre"></pre>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <form th:action="@{/sessions/{id}(id=${interviewSession.id})}/complete" method="post" class="d-inline"
+                      onsubmit="return confirm('Mark session as completed?')">
+                    <button type="submit" class="btn btn-success btn-sm">Complete Session</button>
+                </form>
+                <a th:href="@{/sessions/{id}/feedback(id=${interviewSession.id})}" class="btn btn-outline-secondary btn-sm">Feedback</a>
+            </div>
+        </div>
+
+        <!-- RIGHT: Hints -->
+        <div class="interview-panel" id="panel-hints">
+            <div class="panel-header">
+                <span class="fw-bold">Hints</span>
+                <span id="hint-counter" class="text-muted small">0 revealed</span>
+            </div>
+            <div class="panel-body">
+                <div id="hints-container"></div>
+                <div id="no-hints-msg" class="text-muted text-center mt-3">No hints available for this question.</div>
+            </div>
+            <div class="panel-footer">
+                <button class="btn btn-outline-warning btn-sm" id="btn-reveal-hint" onclick="revealNextHint()">Reveal Next Hint</button>
+                <button class="btn btn-outline-primary btn-sm ms-1" id="btn-ai-review" onclick="triggerAiReview()">AI Review</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AI Review result modal -->
+    <div class="modal fade" id="aiModal" tabindex="-1" aria-labelledby="aiModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="aiModalLabel">AI Code Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="ai-review-loading" class="text-center py-4">
+                        <div class="spinner-border text-dark" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div class="mt-2 text-muted">Asking AI to review code…</div>
+                    </div>
+                    <div id="ai-review-content" class="d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/interview.js}"></script>
+</th:block>
+</body>
+</html>

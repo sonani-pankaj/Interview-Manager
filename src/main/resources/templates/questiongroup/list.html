@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Question Groups</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Question Groups</h2>
+        <a th:href="@{/question-groups/new}" class="btn btn-dark">+ New Group</a>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${groups.empty}" class="p-4 text-muted text-center">No question groups yet.</div>
+            <table th:unless="${groups.empty}" class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr><th>Name</th><th>Questions</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g : ${groups}">
+                        <td th:text="${g.name}"></td>
+                        <td th:text="${g.questions != null ? g.questions.size() : 0}"></td>
+                        <td>
+                            <a th:href="@{/question-groups/{id}/questions(id=${g.id})}" class="btn btn-sm btn-outline-primary">Questions</a>
+                            <a th:href="@{/question-groups/{id}/edit(id=${g.id})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form th:action="@{/question-groups/{id}/delete(id=${g.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this question group?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+build/
+.gradle/
+.git/
+.github/
+*.md
+*.log
+.DS_Store
+Thumbs.db

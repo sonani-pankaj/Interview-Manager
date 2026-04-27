@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.14'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.interviewmanager'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    set('springAiVersion', '1.0.0')
+    set('thymeleafLayoutDialectVersion', '4.0.1')
+    // MS SQL JDBC version — keep in sync with production target
+    set('mssqlJdbcVersion', '13.4.0.jre11')
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+dependencies {
+    // ===== Web & Templating =====
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    // Thymeleaf Layout Dialect — enables layout:decorate
+    implementation "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect:${thymeleafLayoutDialectVersion}"
+    // Thymeleaf Spring Security extras — CSRF token in templates
+    implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+    // ===== Persistence =====
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // H2 in-memory database — development only
+    runtimeOnly 'com.h2database:h2'
+    // MS SQL Server driver — uncomment for production deployment.
+    // Switch datasource in application.yml; no other code changes required.
+    // runtimeOnly "com.microsoft.sqlserver:mssql-jdbc:${mssqlJdbcVersion}"
+
+    // ===== Validation =====
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // ===== Security =====
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // ===== Spring AI — Ollama (local LLM, code privacy) =====
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+
+    // ===== Observability =====
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // ===== Dev Tools =====
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // ===== Test =====
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

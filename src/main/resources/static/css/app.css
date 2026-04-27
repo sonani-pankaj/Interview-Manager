@@ -1,0 +1,39 @@
+/* ============================================================
+   Interview Manager — app.css
+   Global styles supplementing Bootstrap 5
+   ============================================================ */
+
+/* Ensure full-height layout for active interview page */
+html, body {
+    height: 100%;
+}
+
+/* Code / pre styling */
+.ai-feedback-pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    font-size: 0.875rem;
+}
+
+/* Flash message auto-dismiss via Bootstrap already handles it;
+   this just adds a subtle entrance */
+.alert {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Navbar active link indicator */
+.navbar-nav .nav-link.active {
+    font-weight: 600;
+    border-bottom: 2px solid #fff;
+}
+
+/* Badge status colours already covered by Bootstrap utility classes */

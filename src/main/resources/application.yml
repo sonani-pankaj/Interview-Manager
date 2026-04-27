@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: interview-manager
+
+  # ===== DEVELOPMENT DATABASE — H2 File-Based (persisted) =====
+  # Data stored in ./data/interviewdb.mv.db — survives application restarts.
+  # Dialect-agnostic: Spring Boot auto-detects from JDBC driver.
+  # NEVER set spring.jpa.database-platform here.
+  datasource:
+    url: jdbc:h2:file:./data/interviewdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # ===== PRODUCTION TARGET — Microsoft SQL Server =====
+  # To migrate: comment out the H2 block above, uncomment this block,
+  # add mssql-jdbc dependency in pom.xml (already present, commented out).
+  # No Java code changes required — dialect auto-detected from driver.
+  #
+  # datasource:
+  #   url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:interviewdb};encrypt=true;trustServerCertificate=false
+  #   driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+  #   username: ${DB_USERNAME}
+  #   password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  # H2 Web Console — development use only
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+  # ===== Spring AI — Ollama (local LLM for code privacy) =====
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:codellama}
+          temperature: 0.3
+    model:
+      chat: ollama
+
+  # ===== Security =====
+  security:
+    user:
+      name: ${APP_USER:admin}
+      password: ${APP_PASSWORD:changeme}
+
+# ===== Server =====
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: always
+
+# ===== Actuator =====
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ===== Logging =====
+logging:
+  level:
+    com.interviewmanager: INFO
+    org.springframework.ai: WARN
+    org.hibernate.SQL: WARN
